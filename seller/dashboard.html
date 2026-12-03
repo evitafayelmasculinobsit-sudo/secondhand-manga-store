@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f6f1e8">
+  <title>Secondhand Manga — Seller dashboard</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap');
+    :root { --paper:#f6f1e8; --ink:#20231f; --muted:#77786f; --line:#e7e0d4; --orange:#e85c32; --white:#fffdf9; --green:#566a50; }
+    * { box-sizing:border-box; }
+    body { margin:0; color:var(--ink); background:var(--paper); font-family:"DM Sans",sans-serif; -webkit-font-smoothing:antialiased; }
+    button,input,select,textarea { font:inherit; }
+    button { cursor:pointer; }
+    [hidden] { display:none !important; }
+    .shell { max-width:1240px; margin:auto; padding:0 36px; }
+    header { height:76px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--line); }
+    .brand { display:flex; align-items:center; gap:10px; text-decoration:none; color:var(--ink); }
+    .brand-mark { display:grid; width:35px; height:35px; place-items:center; border-radius:50%; color:white; background:var(--orange); font-family:serif; font-size:22px; }
+    .brand-name { font-family:"Playfair Display",serif; font-size:21px; font-weight:700; letter-spacing:-.04em; }
+    .brand-name span { color:var(--orange); }
+    .role-switch { display:flex; padding:4px; border:1px solid var(--line); border-radius:999px; background:rgba(255,255,255,.55); }
+    .role-button { border-radius:999px; padding:8px 13px; color:var(--muted); font-size:11px; font-weight:700; text-decoration:none; }
+    .role-button.active { color:white; background:var(--ink); }
+    .header-actions { display:flex; align-items:center; gap:12px; }
+    .logout-button { padding:8px 12px; border:1px solid var(--line); border-radius:999px; color:var(--ink); background:var(--white); font-size:10px; font-weight:700; }
+    main { padding-top:40px; padding-bottom:70px; }
+    .eyebrow { color:#c94724; font-size:10px; font-weight:800; letter-spacing:.17em; text-transform:uppercase; }
+    h1,h2,h3,p { margin-top:0; }
+    h1 { margin:8px 0; font-family:"Playfair Display",serif; font-size:38px; letter-spacing:-.04em; }
+    .subtitle { color:var(--muted); font-size:12px; }
+    .notice { margin:22px 0; padding:12px 15px; border-left:3px solid #d6a652; color:#765c2c; background:#fbf3dd; font-size:11px; line-height:1.55; }
+    .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:13px; margin:23px 0; }
+    .stat { padding:17px 19px; border:1px solid var(--line); background:var(--white); }
+    .stat span { display:block; color:var(--muted); font-size:10px; }
+    .stat strong { display:block; margin-top:6px; font-family:"Playfair Display",serif; font-size:27px; }
+    .panel { border:1px solid var(--line); background:var(--white); }
+    .panel-header { display:flex; align-items:center; justify-content:space-between; gap:15px; padding:21px 22px 14px; }
+    .panel-header h2 { margin:0; font-family:"Playfair Display",serif; font-size:23px; }
+    .panel-header span { color:var(--muted); font-size:10px; }
+    .orders-panel { margin-bottom:22px; }
+    .table-wrap { overflow:auto; }
+    table { width:100%; border-collapse:collapse; text-align:left; }
+    th { padding:12px 14px; border-top:1px solid var(--line); border-bottom:1px solid var(--line); color:var(--muted); background:#fcfaf5; font-size:9px; letter-spacing:.1em; text-transform:uppercase; }
+    td { padding:13px 14px; border-bottom:1px solid #f0ebe2; font-size:11px; vertical-align:top; }
+    tr:last-child td { border-bottom:0; }
+    .buyer-name { font-weight:800; }
+    .buyer-contact,.order-date { display:block; margin-top:4px; color:var(--muted); font-size:10px; }
+    .order-items { min-width:150px; line-height:1.6; }
+    .message-body { min-width:220px; max-width:440px; line-height:1.55; white-space:pre-wrap; }
+    .order-status { max-width:155px; min-height:34px; padding:5px 8px; border:1px solid var(--line); background:white; font-size:10px; }
+    .empty { padding:24px; color:var(--muted); font-size:12px; }
+    .inventory-layout { display:grid; grid-template-columns:minmax(260px,330px) 1fr; gap:20px; align-items:start; }
+    .form-panel { padding:21px; }
+    .form-panel h2 { margin:0 0 17px; font-family:"Playfair Display",serif; font-size:22px; }
+    .form { display:grid; gap:12px; }
+    .field label { display:block; margin-bottom:6px; font-size:10px; font-weight:700; }
+    .field input,.field select,.field textarea { width:100%; min-height:39px; padding:9px 10px; border:1px solid var(--line); border-radius:2px; outline:none; background:#fffefa; color:var(--ink); font-size:11px; }
+    .field textarea { min-height:65px; resize:vertical; }
+    .field input:focus,.field select:focus,.field textarea:focus { border-color:var(--orange); box-shadow:0 0 0 3px rgba(232,92,50,.1); }
+    .drop-zone { display:grid; min-height:108px; place-items:center; padding:14px; border:1px dashed #c9c0b2; color:var(--muted); background:#fcfaf5; text-align:center; font-size:10px; line-height:1.6; cursor:pointer; }
+    .drop-zone.dragover { border-color:var(--orange); background:#fff3ec; }
+    .drop-zone strong { display:block; color:var(--ink); font-size:11px; }
+    .preview { display:block; max-width:100%; max-height:170px; margin:0 auto 8px; object-fit:contain; }
+    .remove-image { margin-top:7px; border:0; color:#c94724; background:transparent; font-size:10px; font-weight:700; }
+    .form-actions { display:flex; flex-wrap:wrap; gap:8px; }
+    .primary,.secondary,.delete-button { min-height:40px; padding:0 14px; border:0; border-radius:2px; font-size:11px; font-weight:700; }
+    .primary { color:white; background:var(--orange); }
+    .primary:hover { background:#c94724; }
+    .secondary { border:1px solid var(--line); color:var(--ink); background:white; }
+    .delete-button { min-height:30px; padding:0 9px; color:#a94436; background:white; border:1px solid var(--line); }
+    .table-title { max-width:190px; overflow:hidden; font-weight:700; text-overflow:ellipsis; white-space:nowrap; }
+    .quality { color:var(--green); font-size:10px; font-weight:700; }
+    .stock { white-space:nowrap; }
+    .discount-fields { display:grid; gap:11px; padding:13px; border:1px solid var(--line); background:#fcfaf5; }
+    .discount-toggle { display:flex; align-items:center; gap:9px; font-size:11px; font-weight:700; }
+    .discount-toggle input { width:16px; height:16px; accent-color:var(--orange); }
+    .discount-preview { margin:0; color:var(--green); font-size:11px; font-weight:700; line-height:1.5; }
+    .discount-state { display:inline-block; margin-top:4px; color:var(--muted); font-size:9px; }
+    .genre-picker { display:grid; gap:9px; }
+    .genre-chips { display:flex; flex-wrap:wrap; gap:6px; min-height:24px; }
+    .genre-chip { display:inline-flex; align-items:center; gap:5px; padding:5px 8px; color:var(--green); background:#eef0e9; font-size:10px; }
+    .genre-chip button { padding:0; border:0; color:inherit; background:none; cursor:pointer; font:inherit; }
+    .genre-add-row { display:flex; gap:8px; }
+    .genre-add-row select, .genre-add-row input { min-width:0; flex:1; }
+    .status-message { min-height:16px; margin:0; color:#a94436; font-size:10px; }
+    .login-panel { max-width:440px; margin:60px auto; padding:25px; }
+    .login-panel h1 { font-size:30px; }
+    .login-form { display:grid; gap:12px; margin-top:20px; }
+    .login-message { min-height:16px; margin:0; color:#a94436; font-size:11px; }
+    footer { padding:21px 0; border-top:1px solid var(--line); color:var(--muted); font-size:10px; }
+    @media(max-width:850px) { .inventory-layout { grid-template-columns:1fr; } }
+    @media(max-width:600px) {
+      .shell { padding:0 16px; }
+      header { height:66px; }
+      main { padding-top:30px; }
+      h1 { font-size:31px; }
+      .stats { gap:8px; }
+      .stat { padding:13px; }
+      .stat strong { font-size:22px; }
+      .panel-header { padding:18px 16px 13px; }
+      .form-panel { padding:17px; }
+      th,td { padding:11px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="shell">
+    <a class="brand" href="../index.html"><span class="brand-mark">月</span><span class="brand-name">secondhand <span>manga</span></span></a>
+    <div class="header-actions">
+      <nav class="role-switch" aria-label="Switch between buyer and seller">
+        <a class="role-button" href="../index.html?view=buyer">Buyer</a>
+        <a class="role-button active" href="dashboard.html" aria-current="page">Seller</a>
+      </nav>
+      <button class="logout-button" id="logoutButton" type="button" hidden>Sign out</button>
+    </div>
+  </header>
+  <section class="shell login-panel panel" id="loginPanel" hidden>
+    <div class="eyebrow">Seller sign in</div>
+    <h1>Admin dashboard</h1>
+    <p class="subtitle">Sign in with the seller account added to Supabase.</p>
+    <form class="login-form" id="loginForm">
+      <div class="field"><label for="loginEmail">Email</label><input id="loginEmail" type="email" autocomplete="username" required></div>
+      <div class="field"><label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="current-password" required></div>
+      <p class="login-message" id="loginMessage" role="status" aria-live="polite"></p>
+      <button class="primary" id="loginButton" type="submit">Sign in</button>
+    </form>
+  </section>
+  <main class="shell" id="adminApp" hidden>
+    <div class="eyebrow">Store management</div>
+    <h1>Admin dashboard</h1>
+    <p class="subtitle">Review buyer details and manage your secondhand manga listings.</p>
+    <p class="notice" id="securityNotice"><strong>Demo mode:</strong> Supabase is not configured. Changes and orders are stored only in this browser and are not private.</p>
+    <section class="stats" aria-label="Store overview">
+      <div class="stat"><span>Orders</span><strong id="orderTotal">0</strong></div>
+      <div class="stat"><span>Awaiting payment</span><strong id="pendingTotal">0</strong></div>
+      <div class="stat"><span>Listed manga</span><strong id="mangaTotal">0</strong></div>
+    </section>
+    <section class="panel orders-panel">
+      <div class="panel-header"><h2>Customer orders</h2><span id="ordersLabel">0 orders</span></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Buyer</th><th>Order</th><th>Items</th><th>Total</th><th>Order status</th></tr></thead>
+          <tbody id="ordersTable"></tbody>
+        </table>
+      </div>
+      <div class="empty" id="ordersEmpty" hidden>No orders have been placed in this browser yet.</div>
+    </section>
+    <section class="panel orders-panel" id="messagesPanel" hidden>
+      <div class="panel-header"><h2>Contact messages</h2><span id="messagesLabel">0 messages</span></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>From</th><th>Message</th><th>Received</th></tr></thead>
+          <tbody id="messagesTable"></tbody>
+        </table>
+      </div>
+      <div class="empty" id="messagesEmpty" hidden>No contact messages yet.</div>
+    </section>
+    <section class="inventory-layout">
+      <section class="panel form-panel">
+        <h2 id="formHeading">Add a manga</h2>
+        <form class="form" id="mangaForm">
+          <input id="editId" type="hidden">
+          <div class="field"><label for="title">Title</label><input id="title" maxlength="70" required placeholder="Manga title"></div>
+          <div class="field genre-picker">
+            <label for="availableGenre">Genres</label>
+            <div class="genre-chips" id="selectedGenreChips" aria-live="polite"></div>
+            <div class="genre-add-row">
+              <select id="availableGenre" aria-label="Choose an existing genre"><option value="">Choose a genre</option></select>
+              <button class="secondary" id="addSelectedGenre" type="button">Add</button>
+            </div>
+            <div class="genre-add-row">
+              <input id="newGenreInput" maxlength="40" placeholder="Add a new genre" aria-label="New genre name">
+              <button class="secondary" id="createGenre" type="button">Create</button>
+            </div>
+          </div>
+          <div class="field"><label for="quality">Used condition</label><select id="quality" required><option>Like New</option><option>Very Good</option><option>Good</option><option>Acceptable</option></select></div>
+          <div class="field"><label for="price">Price (PHP)</label><input id="price" type="number" min="1" max="999999" step="1" required placeholder="599"></div>
+          <label class="discount-toggle"><input id="discountEnabled" type="checkbox"> Enable discount</label>
+          <div class="discount-fields" id="discountFields" hidden>
+            <div class="field"><label for="discountType">Discount type</label><select id="discountType"><option value="percentage">Percentage (%)</option><option value="fixed">Fixed amount (₱)</option></select></div>
+            <div class="field"><label for="discountValue">Discount value</label><input id="discountValue" type="number" min="1" step="1" placeholder="20"></div>
+            <div class="field"><label for="discountStart">Start date (optional)</label><input id="discountStart" type="datetime-local"></div>
+            <div class="field"><label for="discountEnd">Expiration date (optional)</label><input id="discountEnd" type="datetime-local"></div>
+            <p class="discount-preview" id="discountPreview" aria-live="polite">Enter a manga price and discount to preview the sale price.</p>
+          </div>
+          <div class="field"><label for="stock">Stock</label><input id="stock" type="number" min="0" max="9999" step="1" required placeholder="1"></div>
+          <div class="field"><label for="description">Description (optional)</label><textarea id="description" maxlength="180" placeholder="Tell readers about this volume"></textarea></div>
+          <div class="field">
+            <label for="imageInput">Cover image (optional)</label>
+            <input id="imageInput" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+            <div class="drop-zone" id="dropZone" role="group" tabindex="0" aria-label="Choose a cover image or drag and drop one here">
+              <div id="dropPrompt"><strong>Drop a cover image here</strong>or click to choose JPG, PNG, or WebP (max 10 MB)</div>
+              <img class="preview" id="imagePreview" alt="Selected cover preview" hidden>
+              <button class="remove-image" id="removeImage" type="button" hidden>Remove image</button>
+            </div>
+          </div>
+          <p class="status-message" id="formMessage" role="status" aria-live="polite"></p>
+          <div class="form-actions"><button class="primary" id="saveButton" type="submit">Add manga</button><button class="secondary" id="cancelButton" type="button" hidden>Cancel edit</button></div>
+        </form>
+      </section>
+      <section class="panel">
+        <div class="panel-header"><h2>Manga inventory</h2><span id="inventoryLabel">0 titles</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Title</th><th>Genre</th><th>Condition</th><th>Original</th><th>Sale price</th><th>Stock</th><th>Actions</th></tr></thead>
+            <tbody id="inventoryTable"></tbody>
+          </table>
+        </div>
+        <div class="empty" id="inventoryEmpty" hidden>No manga listed yet. Add your first title.</div>
+      </section>
+    </section>
+  </main>
+  <footer><div class="shell">Secondhand Manga · Admin dashboard</div></footer>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="../supabase-config.js"></script>
+  <script>
+    const qualityOptions = ["Like New", "Very Good", "Good", "Acceptable"];
+    const shopDb = window.shopSupabase;
+    const remoteConfigured = Boolean(window.shopSupabaseConfigured);
+    let manga = [];
+    let knownGenres = [];
+    let selectedGenres = [];
+    let selectedImage = null;
+    let currentSeller = null;
+
+    async function saveProduct(entry, existing) {
+      if (!shopDb) {
+        document.getElementById("formMessage").textContent = "Connect Supabase before managing inventory.";
+        return false;
+      }
+
+      let imageUrl = entry.image;
+      if (typeof imageUrl === "string" && imageUrl.startsWith("data:image/")) {
+        try {
+          const imageBlob = await fetch(imageUrl).then(response => response.blob());
+          const imagePath = `${currentSeller.id}/${entry.id}-${Date.now()}.jpg`;
+          const { error: uploadError } = await shopDb.storage.from("manga-covers").upload(imagePath, imageBlob, {
+            contentType: "image/jpeg",
+            upsert: false
+          });
+          if (uploadError) throw uploadError;
+          imageUrl = shopDb.storage.from("manga-covers").getPublicUrl(imagePath).data.publicUrl;
+        } catch (error) {
+          console.error("Could not upload the manga cover.", error);
+          document.getElementById("formMessage").textContent = "Could not upload cover image: " + error.message;
+          return false;
+        }
+      }
+
+      const { error } = await shopDb.from("products").upsert({
+        id: entry.id,
+        seller_id: existing ? existing.seller_id : currentSeller.id,
+        title: entry.title,
+        genre: entry.genres[0],
+        quality: entry.quality,
+        price: entry.price,
+        stock: entry.stock,
+        description: entry.description,
+        color: entry.color,
+        mark: entry.mark,
+        label: entry.label,
+        image_url: imageUrl || null,
+        discount_enabled: entry.discount_enabled,
+        discount_type: entry.discount_type,
+        discount_value: entry.discount_value,
+        discount_start: entry.discount_start,
+        discount_end: entry.discount_end
+      });
+      if (error) {
+        console.error("Could not save product to Supabase.", error);
+        document.getElementById("formMessage").textContent = "Could not save product: " + error.message;
+        return false;
+      }
+      const { error: genresError } = await shopDb.rpc("set_manga_genres", {
+        p_manga_id: entry.id,
+        p_genres: entry.genres
+      });
+      if (genresError) {
+        console.error("Could not save manga genres.", genresError);
+        document.getElementById("formMessage").textContent = "Manga saved, but its genres could not be updated: " + genresError.message;
+        return false;
+      }
+      if (!await refreshGenres()) return false;
+      return refreshSupabaseInventory();
+    }
+
+    function escapeHTML(value) {
+      return String(value).replace(/[&<>"']/g, char => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" })[char]);
+    }
+
+    function formatPrice(price) {
+      return new Intl.NumberFormat("en-PH", { style:"currency", currency:"PHP", maximumFractionDigits:2 }).format(Number(price) || 0);
+    }
+
+    function calculateDiscountPrice(item) {
+      const basePrice = Number(item.price);
+      const value = Number(item.discount_value);
+      if (!item.discount_enabled || !Number.isInteger(value) || value <= 0) return basePrice;
+      const salePrice = item.discount_type === "percentage"
+        ? Math.round(basePrice * (100 - value) / 100)
+        : item.discount_type === "fixed"
+          ? basePrice - value
+          : basePrice;
+      return salePrice > 0 && salePrice < basePrice ? salePrice : basePrice;
+    }
+
+    function getDiscountState(item, now = Date.now()) {
+      if (!item.discount_enabled || calculateDiscountPrice(item) >= Number(item.price)) return "No discount";
+      const startsAt = item.discount_start ? Date.parse(item.discount_start) : null;
+      const endsAt = item.discount_end ? Date.parse(item.discount_end) : null;
+      if (startsAt !== null && (!Number.isFinite(startsAt) || now < startsAt)) return "Scheduled";
+      if (endsAt !== null && (!Number.isFinite(endsAt) || now >= endsAt)) return "Expired";
+      return "Active";
+    }
+
+    function toLocalDateTime(value) {
+      if (!value) return "";
+      const date = new Date(value);
+      if (!Number.isFinite(date.getTime())) return "";
+      return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+    }
+
+    function renderGenrePicker() {
+      const select = document.getElementById("availableGenre");
+      const selectedNames = new Set(selectedGenres.map(name => name.toLocaleLowerCase()));
+      const available = knownGenres.filter(name => !selectedNames.has(name.toLocaleLowerCase()));
+      select.innerHTML = `<option value="">Choose a genre</option>${available.map(name =>
+        `<option value="${escapeHTML(name)}">${escapeHTML(name)}</option>`
+      ).join("")}`;
+      document.getElementById("selectedGenreChips").innerHTML = selectedGenres.map(name =>
+        `<span class="genre-chip">${escapeHTML(name)}<button type="button" data-remove-genre="${escapeHTML(name)}" aria-label="Remove ${escapeHTML(name)} genre">×</button></span>`
+      ).join("");
+    }
+
+    function addGenre(value, allowCreate) {
+      const name = value.trim().replace(/\s+/g, " ");
+      const message = document.getElementById("formMessage");
+      if (selectedGenres.length >= 10) {
+        message.textContent = "A manga can have up to 10 genres.";
+        return false;
+      }
+      if (!name || name.length > 40) {
+        message.textContent = "Enter a genre name between 1 and 40 characters.";
+        return false;
+      }
+      if (selectedGenres.some(genre => genre.toLocaleLowerCase() === name.toLocaleLowerCase())) {
+        message.textContent = "That genre is already selected.";
+        return false;
+      }
+      const existing = knownGenres.find(genre => genre.toLocaleLowerCase() === name.toLocaleLowerCase());
+      if (!existing && !allowCreate) {
+        message.textContent = "Choose an existing genre or create a new one.";
+        return false;
+      }
+      if (!existing) knownGenres.push(name);
+      selectedGenres.push(existing || name);
+      message.textContent = "";
+      renderGenrePicker();
+      return true;
+    }
+
+    async function refreshGenres() {
+      const { data, error } = await shopDb.from("genres").select("name").order("name");
+      if (error) {
+        console.error("Could not load genres from Supabase.", error);
+        document.getElementById("formMessage").textContent = "Could not load genres from Supabase: " + error.message;
+        return false;
+      }
+      knownGenres = data.map(row => row.name);
+      renderGenrePicker();
+      return true;
+    }
+
+    async function refreshSupabaseInventory() {
+      const { data, error } = await shopDb.from("products").select("*").eq("seller_id", currentSeller.id).order("title");
+      if (error) {
+        console.error("Could not load inventory from Supabase.", error);
+        document.getElementById("formMessage").textContent = "Could not load Supabase inventory: " + error.message;
+        return false;
+      }
+      const { data: genreLinks, error: genreError } = await shopDb.from("manga_genres").select("manga_id, genres(name)");
+      if (genreError) {
+        console.error("Could not load manga genres from Supabase.", genreError);
+        document.getElementById("formMessage").textContent = "Could not load manga genres from Supabase: " + genreError.message;
+        return false;
+      }
+      const genreMap = new Map();
+      genreLinks.forEach(link => {
+        const genre = Array.isArray(link.genres) ? link.genres[0] : link.genres;
+        if (!genre) return;
+        if (!genreMap.has(link.manga_id)) genreMap.set(link.manga_id, []);
+        genreMap.get(link.manga_id).push(genre.name);
+      });
+      manga = data.map(row => ({
+        id: row.id,
+        seller_id: row.seller_id,
+        title: row.title,
+        genre: row.genre,
+        genres: genreMap.get(row.id) || (row.genre ? [row.genre] : []),
+        quality: row.quality,
+        price: Number(row.price),
+        stock: Number(row.stock),
+        description: row.description || "",
+        color: row.color,
+        mark: row.mark,
+        label: row.label,
+        image: row.image_url || null,
+        discount_enabled: row.discount_enabled,
+        discount_type: row.discount_type,
+        discount_value: row.discount_value === null ? null : Number(row.discount_value),
+        discount_start: row.discount_start,
+        discount_end: row.discount_end
+      }));
+      renderInventory();
+      return true;
+    }
+
+    async function renderOrders() {
+      const { data, error } = await shopDb.from("orders").select("*").eq("seller_id", currentSeller.id).order("created_at", { ascending:false });
+      if (error) {
+        console.error("Could not load orders from Supabase.", error);
+        document.getElementById("ordersEmpty").hidden = false;
+        document.getElementById("ordersEmpty").textContent = "Couldn't load orders from Supabase: " + error.message;
+        return;
+      }
+      const orders = data.map(order => ({
+        ...order,
+        buyerName: order.buyer_name,
+        buyerContact: order.buyer_contact,
+        createdAt: order.created_at
+      }));
+      const pending = orders.filter(order => order.status === "Awaiting payment").length;
+      document.getElementById("orderTotal").textContent = orders.length;
+      document.getElementById("pendingTotal").textContent = pending;
+      document.getElementById("ordersLabel").textContent = `${orders.length} ${orders.length === 1 ? "order" : "orders"}`;
+      document.getElementById("ordersEmpty").hidden = orders.length > 0;
+      document.getElementById("ordersTable").innerHTML = orders.map(order => {
+        const items = Array.isArray(order.items) ? order.items : [];
+        const itemSummary = items.map(item => `${escapeHTML(item.title)} × ${Number(item.quantity) || 0}`).join("<br>");
+        const date = order.createdAt ? new Date(order.createdAt).toLocaleString() : "Date unavailable";
+        const status = ["Awaiting payment", "Paid", "Shipped", "Cancelled"].includes(order.status) ? order.status : "Awaiting payment";
+        return `<tr>
+          <td><span class="buyer-name">${escapeHTML(order.buyerName || "Buyer")}</span><span class="buyer-contact">${escapeHTML(order.buyerContact || "No contact provided")}</span></td>
+          <td><strong>${escapeHTML(order.id || "Order")}</strong><span class="order-date">${escapeHTML(date)}</span></td>
+          <td class="order-items">${itemSummary || "No item details"}</td>
+          <td>${formatPrice(order.total)}</td>
+          <td><select class="order-status" data-order-status="${escapeHTML(order.id)}" aria-label="Update status for order ${escapeHTML(order.id)}">
+            ${["Awaiting payment", "Paid", "Shipped", "Cancelled"].map(option => `<option${status === option ? " selected" : ""}>${option}</option>`).join("")}
+          </select></td>
+        </tr>`;
+      }).join("");
+    }
+
+    async function renderMessages() {
+      if (!shopDb) return;
+      const { data, error } = await shopDb
+        .from("contact_messages")
+        .select("*")
+        .order("created_at", { ascending:false });
+      if (error) {
+        console.error("Could not load contact messages from Supabase.", error);
+        document.getElementById("messagesEmpty").hidden = false;
+        document.getElementById("messagesEmpty").textContent = "Couldn't load messages: " + error.message;
+        return;
+      }
+      document.getElementById("messagesLabel").textContent = `${data.length} ${data.length === 1 ? "message" : "messages"}`;
+      document.getElementById("messagesEmpty").hidden = data.length > 0;
+      document.getElementById("messagesTable").innerHTML = data.map(message => `
+        <tr>
+          <td><strong>${escapeHTML(message.name)}</strong><span class="buyer-contact">${escapeHTML(message.reply_to)}</span></td>
+          <td class="message-body">${escapeHTML(message.message)}</td>
+          <td>${escapeHTML(new Date(message.created_at).toLocaleString())}</td>
+        </tr>`).join("");
+    }
+
+    function renderInventory() {
+      document.getElementById("mangaTotal").textContent = manga.length;
+      document.getElementById("inventoryLabel").textContent = `${manga.length} ${manga.length === 1 ? "title" : "titles"}`;
+      document.getElementById("inventoryEmpty").hidden = manga.length > 0;
+      document.getElementById("inventoryTable").innerHTML = manga.map(item => `
+        <tr>
+          <td class="table-title" title="${escapeHTML(item.title)}">${escapeHTML(item.title)}</td>
+          <td>${(item.genres || []).map(genre => `<span class="genre-chip">${escapeHTML(genre)}</span>`).join(" ")}</td>
+          <td class="quality">${escapeHTML(item.quality || "Very Good")}</td>
+          <td>${formatPrice(item.price)}</td>
+          <td class="discount-price-cell">${item.discount_enabled
+            ? `<strong>${formatPrice(calculateDiscountPrice(item))}</strong><span class="discount-state">${escapeHTML(getDiscountState(item))}</span>`
+            : "—"}</td>
+          <td class="stock">${Number(item.stock) || 0}</td>
+          <td><button class="secondary" type="button" data-edit="${escapeHTML(item.id)}">Edit</button> <button class="delete-button" type="button" data-delete="${escapeHTML(item.id)}">Delete</button></td>
+        </tr>`).join("");
+    }
+
+    function isSafeImage(image) {
+      return typeof image === "string" && (
+        /^data:image\/(?:jpeg|png|webp);base64,/i.test(image) ||
+        (window.SHOP_SUPABASE_URL && image.startsWith(`${window.SHOP_SUPABASE_URL}/storage/v1/object/public/manga-covers/`))
+      );
+    }
+
+    function updatePreview(image) {
+      selectedImage = isSafeImage(image) ? image : null;
+      const preview = document.getElementById("imagePreview");
+      preview.hidden = !selectedImage;
+      preview.src = selectedImage || "";
+      document.getElementById("dropPrompt").hidden = Boolean(selectedImage);
+      document.getElementById("removeImage").hidden = !selectedImage;
+    }
+
+    function updateDiscountControls() {
+      const enabled = document.getElementById("discountEnabled").checked;
+      const fields = document.getElementById("discountFields");
+      fields.hidden = !enabled;
+      fields.querySelectorAll("input, select").forEach(control => {
+        control.disabled = !enabled;
+      });
+      const basePrice = Number(document.getElementById("price").value);
+      document.getElementById("discountValue").max =
+        document.getElementById("discountType").value === "percentage"
+          ? "99"
+          : String(Math.max(1, basePrice - 1));
+      updateDiscountPreview();
+    }
+
+    function updateDiscountPreview() {
+      const preview = document.getElementById("discountPreview");
+      if (!document.getElementById("discountEnabled").checked) return;
+      const basePrice = Number(document.getElementById("price").value);
+      const value = Number(document.getElementById("discountValue").value);
+      const type = document.getElementById("discountType").value;
+      if (!Number.isInteger(basePrice) || basePrice < 1 || !Number.isInteger(value) || value < 1) {
+        preview.textContent = "Enter a whole-peso price and discount value.";
+        return;
+      }
+      if (type === "percentage" && value > 99) {
+        preview.textContent = "Percentage discounts must be from 1% to 99%.";
+        return;
+      }
+      const salePrice = type === "percentage"
+        ? Math.round(basePrice * (100 - value) / 100)
+        : basePrice - value;
+      if (salePrice <= 0 || salePrice >= basePrice) {
+        preview.textContent = "The discounted price must be at least ₱1 and less than the original price.";
+        return;
+      }
+      const start = document.getElementById("discountStart").value;
+      const end = document.getElementById("discountEnd").value;
+      if (start && end && new Date(start).getTime() >= new Date(end).getTime()) {
+        preview.textContent = "Expiration must be later than the start date.";
+        return;
+      }
+      preview.textContent = `${formatPrice(basePrice)} → ${formatPrice(salePrice)}${start && new Date(start).getTime() > Date.now() ? " · Scheduled" : ""}`;
+    }
+
+    function resetForm() {
+      document.getElementById("mangaForm").reset();
+      document.getElementById("editId").value = "";
+      document.getElementById("formHeading").textContent = "Add a manga";
+      document.getElementById("saveButton").textContent = "Add manga";
+      document.getElementById("cancelButton").hidden = true;
+      document.getElementById("formMessage").textContent = "";
+      updatePreview(null);
+      selectedGenres = [];
+      renderGenrePicker();
+      document.getElementById("discountEnabled").checked = false;
+      updateDiscountControls();
+    }
+
+    function handleImage(file) {
+      if (!file) return;
+      if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+        document.getElementById("formMessage").textContent = "Choose a JPG, PNG, or WebP image.";
+        return;
+      }
+      if (file.size > 10 * 1024 * 1024) {
+        document.getElementById("formMessage").textContent = "Cover image must be smaller than 10 MB.";
+        return;
+      }
+      const url = URL.createObjectURL(file);
+      const image = new Image();
+      image.onload = () => {
+        URL.revokeObjectURL(url);
+        const ratio = Math.min(1, 900 / image.naturalWidth, 1200 / image.naturalHeight);
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(image.naturalWidth * ratio));
+        canvas.height = Math.max(1, Math.round(image.naturalHeight * ratio));
+        const context = canvas.getContext("2d");
+        if (!context) {
+          document.getElementById("formMessage").textContent = "Couldn't prepare that image. Try another file.";
+          return;
+        }
+        context.fillStyle = "#fff";
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        context.drawImage(image, 0, 0, canvas.width, canvas.height);
+        const data = canvas.toDataURL("image/jpeg", 0.78);
+        if (data.length > 1200000) {
+          document.getElementById("formMessage").textContent = "Image is too large after compression. Try a smaller one.";
+          return;
+        }
+        document.getElementById("formMessage").textContent = "";
+        updatePreview(data);
+      };
+      image.onerror = () => {
+        URL.revokeObjectURL(url);
+        document.getElementById("formMessage").textContent = "Couldn't read that image. Try another file.";
+      };
+      image.src = url;
+    }
+
+    document.getElementById("mangaForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      const id = document.getElementById("editId").value;
+      const existing = manga.find(item => item.id === id);
+      const entry = {
+        id: id || `m${Date.now()}`,
+        seller_id: existing ? existing.seller_id : currentSeller.id,
+        title: document.getElementById("title").value.trim(),
+        genres: [...new Set(selectedGenres)],
+        genre: selectedGenres[0] || "",
+        quality: document.getElementById("quality").value,
+        price: Number(document.getElementById("price").value),
+        stock: Number(document.getElementById("stock").value),
+        description: document.getElementById("description").value.trim(),
+        color: existing ? existing.color : "linear-gradient(145deg,#526b63,#293c3b)",
+        mark: existing ? existing.mark : "本",
+        label: existing ? existing.label : "PRE-LOVED MANGA",
+        image: selectedImage,
+        discount_enabled: document.getElementById("discountEnabled").checked,
+        discount_type: document.getElementById("discountEnabled").checked ? document.getElementById("discountType").value : null,
+        discount_value: document.getElementById("discountEnabled").checked ? Number(document.getElementById("discountValue").value) : null,
+        discount_start: null,
+        discount_end: null
+      };
+      if (!entry.title || !entry.genres.length || !qualityOptions.includes(entry.quality) || !Number.isInteger(entry.price) || entry.price < 1 || entry.price > 999999 || !Number.isInteger(entry.stock) || entry.stock < 0 || entry.stock > 9999) {
+        document.getElementById("formMessage").textContent = "Enter a title, at least one genre, condition, whole-peso price, and valid stock.";
+        return;
+      }
+      const startInput = document.getElementById("discountStart").value;
+      const endInput = document.getElementById("discountEnd").value;
+      if (entry.discount_enabled) {
+        if (!Number.isInteger(entry.discount_value) || entry.discount_value < 1 ||
+          (entry.discount_type === "percentage" && entry.discount_value > 99) ||
+          !["percentage", "fixed"].includes(entry.discount_type)) {
+          document.getElementById("formMessage").textContent = "Enter a percentage from 1–99 or a positive fixed discount.";
+          return;
+        }
+        if (calculateDiscountPrice(entry) <= 0 || calculateDiscountPrice(entry) >= entry.price) {
+          document.getElementById("formMessage").textContent = "The discounted price must be at least ₱1 and less than the original price.";
+          return;
+        }
+        if ((startInput && !Number.isFinite(Date.parse(startInput))) ||
+          (endInput && !Number.isFinite(Date.parse(endInput)))) {
+          document.getElementById("formMessage").textContent = "Enter valid discount dates.";
+          return;
+        }
+        if (startInput && endInput && Date.parse(startInput) >= Date.parse(endInput)) {
+          document.getElementById("formMessage").textContent = "Expiration must be later than the start date.";
+          return;
+        }
+        entry.discount_start = startInput ? new Date(startInput).toISOString() : null;
+        entry.discount_end = endInput ? new Date(endInput).toISOString() : null;
+      }
+      if (!await saveProduct(entry, existing)) return;
+      resetForm();
+      renderInventory();
+    });
+
+    document.addEventListener("click", async event => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const edit = target.closest("[data-edit]");
+      if (edit) {
+        const item = manga.find(book => book.id === edit.dataset.edit);
+        if (!item) return;
+        document.getElementById("editId").value = item.id;
+        document.getElementById("title").value = item.title;
+        selectedGenres = [...(item.genres || [])];
+        renderGenrePicker();
+        document.getElementById("quality").value = qualityOptions.includes(item.quality) ? item.quality : "Very Good";
+        document.getElementById("price").value = item.price;
+        document.getElementById("stock").value = item.stock;
+        document.getElementById("description").value = item.description || "";
+        document.getElementById("discountEnabled").checked = Boolean(item.discount_enabled);
+        document.getElementById("discountType").value = item.discount_type || "percentage";
+        document.getElementById("discountValue").value = item.discount_value ?? "";
+        document.getElementById("discountStart").value = toLocalDateTime(item.discount_start);
+        document.getElementById("discountEnd").value = toLocalDateTime(item.discount_end);
+        updateDiscountControls();
+        updatePreview(item.image);
+        document.getElementById("formHeading").textContent = "Edit manga";
+        document.getElementById("saveButton").textContent = "Save changes";
+        document.getElementById("cancelButton").hidden = false;
+        document.getElementById("title").focus();
+      }
+      const remove = target.closest("[data-delete]");
+      if (remove) {
+        const item = manga.find(book => book.id === remove.dataset.delete);
+        if (!item || !window.confirm(`Delete "${item.title}" from the catalog?`)) return;
+        if (shopDb) {
+          const { error } = await shopDb.from("products").delete().eq("id", item.id);
+          if (error) {
+            console.error("Could not delete product from Supabase.", error);
+            document.getElementById("formMessage").textContent = "Could not delete product: " + error.message;
+            return;
+          }
+          await refreshSupabaseInventory();
+        }
+      }
+    });
+
+    document.addEventListener("change", async event => {
+      const target = event.target;
+      if (!(target instanceof HTMLSelectElement) || !target.matches("[data-order-status]")) return;
+      if (!shopDb) return;
+      const { error } = await shopDb.from("orders").update({ status: target.value }).eq("id", target.dataset.orderStatus);
+      if (error) {
+        console.error("Could not update order status in Supabase.", error);
+        document.getElementById("ordersEmpty").hidden = false;
+        document.getElementById("ordersEmpty").textContent = "Couldn't update the order: " + error.message;
+        await renderOrders();
+      } else {
+        await renderOrders();
+        return;
+      }
+    });
+
+    document.getElementById("cancelButton").addEventListener("click", resetForm);
+    document.getElementById("addSelectedGenre").addEventListener("click", () => {
+      const select = document.getElementById("availableGenre");
+      if (addGenre(select.value, false)) select.value = "";
+    });
+    document.getElementById("createGenre").addEventListener("click", () => {
+      const input = document.getElementById("newGenreInput");
+      if (addGenre(input.value, true)) input.value = "";
+    });
+    document.getElementById("newGenreInput").addEventListener("keydown", event => {
+      if (event.key !== "Enter") return;
+      event.preventDefault();
+      document.getElementById("createGenre").click();
+    });
+    document.addEventListener("click", event => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const removeGenre = target.closest("[data-remove-genre]");
+      if (!removeGenre) return;
+      selectedGenres = selectedGenres.filter(name => name !== removeGenre.dataset.removeGenre);
+      document.getElementById("formMessage").textContent = "";
+      renderGenrePicker();
+    });
+    document.getElementById("discountEnabled").addEventListener("change", updateDiscountControls);
+    document.getElementById("discountType").addEventListener("change", updateDiscountControls);
+    ["discountValue", "discountStart", "discountEnd"].forEach(id => {
+      document.getElementById(id).addEventListener("input", updateDiscountPreview);
+      document.getElementById(id).addEventListener("change", updateDiscountPreview);
+    });
+    document.getElementById("price").addEventListener("input", updateDiscountControls);
+    document.getElementById("price").addEventListener("change", updateDiscountControls);
+    updateDiscountControls();
+    document.getElementById("imageInput").addEventListener("change", event => {
+      handleImage(event.target.files[0]);
+      event.target.value = "";
+    });
+    const dropZone = document.getElementById("dropZone");
+    dropZone.addEventListener("click", event => {
+      if (event.target.closest("#removeImage")) return;
+      document.getElementById("imageInput").click();
+    });
+    dropZone.addEventListener("keydown", event => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        document.getElementById("imageInput").click();
+      }
+    });
+    dropZone.addEventListener("dragover", event => {
+      event.preventDefault();
+      dropZone.classList.add("dragover");
+    });
+    dropZone.addEventListener("dragleave", () => dropZone.classList.remove("dragover"));
+    dropZone.addEventListener("drop", event => {
+      event.preventDefault();
+      dropZone.classList.remove("dragover");
+      handleImage(event.dataTransfer.files[0]);
+    });
+    document.getElementById("removeImage").addEventListener("click", event => {
+      event.stopPropagation();
+      updatePreview(null);
+    });
+    async function checkAdminSession(session) {
+      if (!session) {
+        currentSeller = null;
+        document.getElementById("loginPanel").hidden = false;
+        document.getElementById("adminApp").hidden = true;
+        document.getElementById("logoutButton").hidden = true;
+        return;
+      }
+      const { data, error } = await shopDb
+        .from("profiles")
+        .select("role")
+        .eq("id", session.user.id)
+        .maybeSingle();
+      if (error || !data || !["buyer", "seller"].includes(data.role)) {
+        currentSeller = null;
+        document.getElementById("loginMessage").textContent = error
+          ? "Could not verify seller access. Check Supabase setup."
+          : "This account is not authorized as a seller.";
+        await shopDb.auth.signOut();
+        document.getElementById("loginPanel").hidden = false;
+        document.getElementById("adminApp").hidden = true;
+        document.getElementById("logoutButton").hidden = true;
+        return;
+      }
+      if (data.role !== "seller") {
+        currentSeller = null;
+        window.location.replace("../index.html");
+        return;
+      }
+      currentSeller = { id: session.user.id, email: session.user.email };
+      document.getElementById("loginMessage").textContent = "";
+      document.getElementById("loginPanel").hidden = true;
+      document.getElementById("adminApp").hidden = false;
+      document.getElementById("logoutButton").hidden = false;
+      document.getElementById("messagesPanel").hidden = false;
+      if (!await refreshGenres()) return;
+      await refreshSupabaseInventory();
+      await renderOrders();
+      await renderMessages();
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      if (!shopDb) return;
+      const loginMessage = document.getElementById("loginMessage");
+      loginMessage.textContent = "";
+      const button = document.getElementById("loginButton");
+      button.disabled = true;
+      const { error } = await shopDb.auth.signInWithPassword({
+        email: document.getElementById("loginEmail").value.trim(),
+        password: document.getElementById("loginPassword").value
+      });
+      button.disabled = false;
+      if (error) {
+        loginMessage.textContent = "Sign-in failed: " + error.message;
+        return;
+      }
+      const { data } = await shopDb.auth.getSession();
+      await checkAdminSession(data.session);
+    });
+
+    document.getElementById("logoutButton").addEventListener("click", async () => {
+      if (!shopDb) return;
+      const { error } = await shopDb.auth.signOut();
+      if (error) {
+        console.error("Could not sign out.", error);
+        document.getElementById("loginMessage").textContent = "Could not sign out. Please try again.";
+        return;
+      }
+      document.getElementById("loginPanel").hidden = false;
+      document.getElementById("adminApp").hidden = true;
+      document.getElementById("logoutButton").hidden = true;
+    });
+
+    if (shopDb) {
+      document.getElementById("securityNotice").textContent =
+        "Supabase mode: seller sign-in is required. Product and order permissions are enforced by database policies.";
+      shopDb.auth.getSession().then(({ data, error }) => {
+        if (error) {
+          document.getElementById("loginMessage").textContent = "Could not check sign-in: " + error.message;
+          document.getElementById("loginPanel").hidden = false;
+          return;
+        }
+        checkAdminSession(data.session);
+      });
+      shopDb.auth.onAuthStateChange((_event, session) => {
+        setTimeout(() => checkAdminSession(session), 0);
+      });
+    } else {
+      document.getElementById("loginPanel").hidden = false;
+      document.getElementById("adminApp").hidden = true;
+      document.getElementById("loginMessage").textContent = remoteConfigured
+        ? "Supabase settings are present, but its client library didn't load. Refresh the page and check your internet connection."
+        : "Seller tools are locked until you create a Supabase project, run supabase-setup.sql, and add your project keys.";
+      document.getElementById("loginButton").disabled = true;
+    }
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../supabase-config.js"></script>
+</body>
+</html>

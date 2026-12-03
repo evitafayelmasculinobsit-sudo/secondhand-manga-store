@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f6f1e8">
+  <title>Secondhand Manga — Pre-loved stories</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap');
+
+    :root {
+      --paper: #f6f1e8;
+      --ink: #20231f;
+      --muted: #77786f;
+      --line: #e7e0d4;
+      --orange: #e85c32;
+      --orange-dark: #c94724;
+      --green: #566a50;
+      --white: #fffdf9;
+      --shadow: 0 16px 48px rgba(47, 42, 34, .09);
+    }
+
+    * { box-sizing: border-box; }
+
+    
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: "DM Sans", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    a { color: inherit; text-decoration: none; }
+    .shell { max-width: 1240px; margin: auto; padding: 0 38px; }
+
+    .announcement {
+      padding: 9px 16px;
+      background: var(--ink);
+      color: #f9f4e9;
+      text-align: center;
+      font-size: 11px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    .announcement span { color: #f2a17b; }
+    header {
+      height: 78px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      border-bottom: 1px solid var(--line);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: max-content; }
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 35px;
+      height: 35px;
+      color: white;
+      background: var(--orange);
+      border-radius: 50%;
+      font-family: "Playfair Display", serif;
+      font-size: 22px;
+      font-weight: 700;
+    }
+    .brand-name { font-family: "Playfair Display", serif; font-size: 21px; font-weight: 700; letter-spacing: -.04em; }
+    .brand-name span { color: var(--orange); }
+    .main-nav { display: flex; gap: 32px; align-items: center; color: #65665f; font-size: 13px; }
+    .main-nav a:hover { color: var(--orange); }
+    .header-actions { display: flex; align-items: center; gap: 10px; }
+    .role-switch {
+      display: flex;
+      padding: 4px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255,255,255,.55);
+    }
+    .role-button {
+      border: 0;
+      border-radius: 999px;
+      padding: 8px 13px;
+      color: var(--muted);
+      background: transparent;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .role-button.active { color: white; background: var(--ink); }
+    .basket-button, .icon-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--white);
+      color: var(--ink);
+      padding: 10px 15px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .basket-count {
+      display: grid;
+      place-items: center;
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      background: var(--orange);
+      color: white;
+      font-size: 10px;
+    }
+    .auth-form { display: grid; gap: 11px; margin: 15px 0 22px; }
+    .auth-form label { display: grid; gap: 5px; font-size: 10px; font-weight: 700; }
+    .auth-form input { width: 100%; padding: 10px; border: 1px solid var(--line); background: white; font: inherit; font-size: 11px; }
+    .auth-form h3 { margin: 0 0 2px; font-family: "Playfair Display",serif; font-size: 17px; }
+    .auth-error { min-height: 15px; margin: 0; color: #a94436; font-size: 10px; }
+    .auth-split { padding-top: 16px; border-top: 1px solid var(--line); }
+
+    .hero {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1.08fr .92fr;
+      min-height: 390px;
+      overflow: hidden;
+      margin-top: 30px;
+      border-radius: 7px;
+      background: #e9e2d4;
+    }
+    .hero-copy { align-self: center; padding: 50px 0 50px 64px; z-index: 1; }
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      color: var(--orange-dark);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .17em;
+      text-transform: uppercase;
+    }
+    .eyebrow::before { content: ""; width: 23px; height: 1px; background: currentColor; }
+    h1, h2, h3, p { margin-top: 0; }
+    .hero h1 {
+      max-width: 500px;
+      margin: 18px 0 14px;
+      font-family: "Playfair Display", serif;
+      font-size: clamp(42px, 5vw, 65px);
+      line-height: .99;
+      letter-spacing: -.055em;
+    }
+    .hero h1 em { color: var(--orange); font-style: normal; }
+    .hero-copy > p { max-width: 375px; margin-bottom: 27px; color: #65665f; font-size: 14px; line-height: 1.8; }
+    .primary-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 13px;
+      min-height: 45px;
+      padding: 0 20px;
+      border: 0;
+      border-radius: 3px;
+      color: #fff;
+      background: var(--orange);
+      font-size: 12px;
+      font-weight: 700;
+      transition: background .2s, transform .2s;
+    }
+    .primary-button:hover { background: var(--orange-dark); transform: translateY(-1px); }
+    .hero-art {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 390px;
+      background:
+        radial-gradient(ellipse at 68% 42%, rgba(251,218,162,.95) 0 13%, transparent 13.5%),
+        radial-gradient(ellipse at 65% 58%, rgba(198,107,71,.48) 0 25%, transparent 25.5%),
+        linear-gradient(135deg, #d0c8b7, #aaa994);
+    }
+    .hero-art::before {
+      content: "月";
+      position: absolute;
+      top: 5px;
+      right: 6%;
+      color: rgba(255,255,255,.22);
+      font-family: serif;
+      font-size: 180px;
+      line-height: 1;
+    }
+    .hero-book {
+      position: relative;
+      z-index: 1;
+      width: 177px;
+      height: 258px;
+      padding: 20px 17px;
+      transform: rotate(7deg);
+      color: #f8edcf;
+      background: linear-gradient(145deg, #263d3d, #172725 70%);
+      box-shadow: 18px 22px 33px rgba(38,34,26,.28);
+      border-left: 7px solid rgba(255,255,255,.11);
+    }
+    .hero-book::before {
+      content: "✳";
+      position: absolute;
+      right: 12px;
+      bottom: 17px;
+      color: #df8961;
+      font-size: 67px;
+    }
+    .hero-book small { font-size: 8px; letter-spacing: .24em; }
+    .hero-book strong {
+      display: block;
+      margin-top: 37px;
+      font-family: "Playfair Display", serif;
+      font-size: 29px;
+      line-height: 1.02;
+    }
+    .hero-book span { display: block; margin-top: 9px; color: #d7a981; font-size: 9px; letter-spacing: .16em; }
+    .hero-sticker {
+      position: absolute;
+      z-index: 2;
+      right: 13%;
+      bottom: 45px;
+      display: grid;
+      place-items: center;
+      width: 72px;
+      height: 72px;
+      transform: rotate(-12deg);
+      border: 1px solid rgba(255,255,255,.75);
+      border-radius: 50%;
+      color: white;
+      background: var(--orange);
+      text-align: center;
+      font-size: 9px;
+      font-weight: 800;
+      line-height: 1.4;
+      letter-spacing: .08em;
+    }
+
+    .perks {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      margin: 0 0 52px;
+      border-bottom: 1px solid var(--line);
+    }
+    .perk { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 20px 10px; }
+    .perk + .perk { border-left: 1px solid var(--line); }
+    .perk-icon { color: var(--orange); font-size: 18px; }
+    .perk strong { display: block; font-size: 11px; }
+    .perk small { display: block; margin-top: 4px; color: var(--muted); font-size: 10px; }
+
+    .catalogue { padding-bottom: 86px; }
+    .section-heading { display: flex; justify-content: space-between; align-items: end; gap: 20px; margin-bottom: 24px; }
+    .section-heading .eyebrow { margin-bottom: 9px; }
+    .section-heading h2, .admin-heading h1 {
+      margin-bottom: 0;
+      font-family: "Playfair Display", serif;
+      font-size: 35px;
+      letter-spacing: -.04em;
+    }
+    .section-subtitle { margin: 8px 0 0; color: var(--muted); font-size: 12px; }
+    .catalogue-tools { display: flex; gap: 9px; }
+    .search-wrap { position: relative; }
+    .search-wrap span { position: absolute; top: 50%; left: 13px; transform: translateY(-50%); color: var(--muted); }
+    .search-input, .filter-select {
+      height: 42px;
+      border: 1px solid var(--line);
+      border-radius: 3px;
+      outline: none;
+      background: var(--white);
+      color: var(--ink);
+      font-size: 11px;
+    }
+    .search-input { width: 230px; padding: 0 13px 0 35px; }
+    .filter-select { padding: 0 30px 0 12px; }
+    .search-input:focus, .filter-select:focus, .admin-form input:focus, .admin-form select:focus, .admin-form textarea:focus {
+      border-color: var(--orange);
+      box-shadow: 0 0 0 3px rgba(232,92,50,.1);
+    }
+    .genre-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 23px; }
+    .chip {
+      padding: 8px 14px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: #66675f;
+      background: transparent;
+      font-size: 10px;
+    }
+    .chip.active { border-color: var(--ink); color: white; background: var(--ink); }
+    .product-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 23px 17px; }
+    .product-card { min-width: 0; }
+    .cover {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 250px;
+      overflow: hidden;
+      padding: 17px 16px;
+      color: white;
+      box-shadow: inset 0 0 0 1px rgba(0,0,0,.06);
+      transition: transform .25s, box-shadow .25s;
+    }
+    .product-card:hover .cover { transform: translateY(-4px); box-shadow: var(--shadow); }
+    .cover::after {
+      content: attr(data-mark);
+      position: absolute;
+      right: -9px;
+      bottom: 14px;
+      color: rgba(255,255,255,.17);
+      font-family: serif;
+      font-size: 120px;
+      line-height: 1;
+    }
+    .cover-photo { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; object-fit: cover; }
+    .cover.has-photo::after { content: ""; inset: 0; background: linear-gradient(180deg,rgba(0,0,0,.2),transparent 30%,rgba(0,0,0,.55)); }
+    .cover-top { z-index: 1; display: flex; align-items: center; justify-content: space-between; }
+    .cover-discount { position: absolute; z-index: 2; top: 54px; right: 12px; }
+    .cover-label { font-size: 8px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; }
+    .cover-volume { display: grid; place-items: center; width: 27px; height: 27px; border: 1px solid rgba(255,255,255,.45); border-radius: 50%; font-size: 9px; }
+    .cover-title { position: relative; z-index: 1; max-width: 185px; margin: 0; font-family: "Playfair Display", serif; font-size: 29px; line-height: 1.02; letter-spacing: -.04em; }
+    .cover-author { position: relative; z-index: 1; margin: 9px 0 0; color: rgba(255,255,255,.78); font-size: 8px; letter-spacing: .12em; text-transform: uppercase; }
+    .card-info { padding: 13px 1px 0; }
+    .card-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; color: var(--muted); font-size: 10px; }
+    .card-genres { display: flex; flex-wrap: wrap; gap: 4px 8px; }
+    .genre-tag { color: var(--green); font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
+    .card-title { overflow: hidden; margin: 7px 0; font-family: "Playfair Display", serif; font-size: 17px; text-overflow: ellipsis; white-space: nowrap; }
+    .card-bottom { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; }
+    .price { font-size: 15px; font-weight: 800; }
+    .price small { margin-right: 1px; font-size: 10px; }
+    .product-pricing { display: flex; flex-direction: column; gap: 2px; }
+    .original-price { color: var(--muted); font-size: 10px; }
+    .discounted-price { color: var(--orange-dark); font-size: 16px; font-weight: 800; }
+    .discount-badge { display: inline-flex; align-items: center; padding: 5px 7px; color: white; background: var(--orange); font-size: 9px; font-weight: 800; letter-spacing: .04em; }
+    .discount-price-cell del { display: block; color: var(--muted); font-size: 10px; }
+    .discount-price-cell strong { display: block; color: var(--orange-dark); font-size: 12px; }
+    .add-button {
+      padding: 8px 11px;
+      border: 1px solid var(--ink);
+      border-radius: 2px;
+      color: var(--ink);
+      background: transparent;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: .04em;
+    }
+    .add-button:hover { color: white; background: var(--ink); }
+    .out-of-stock { color: #a44c38; font-size: 10px; font-weight: 700; }
+    .empty-state { grid-column: 1 / -1; padding: 55px 20px; border: 1px dashed #d6cebf; color: var(--muted); text-align: center; font-size: 13px; }
+
+    .admin-view { min-height: calc(100vh - 125px); padding: 44px 0 80px; }
+    .admin-heading { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 27px; }
+    .admin-heading .eyebrow { margin-bottom: 8px; }
+    .admin-layout { display: grid; grid-template-columns: minmax(250px, 330px) 1fr; gap: 22px; align-items: start; }
+    .panel { padding: 24px; border: 1px solid var(--line); background: var(--white); }
+    .panel h2 { margin: 0 0 20px; font-family: "Playfair Display", serif; font-size: 21px; }
+    .admin-form { display: grid; gap: 13px; }
+    .field label { display: block; margin-bottom: 6px; font-size: 10px; font-weight: 700; }
+    .admin-form input, .admin-form select, .admin-form textarea {
+      width: 100%;
+      min-height: 39px;
+      padding: 9px 10px;
+      border: 1px solid var(--line);
+      border-radius: 2px;
+      outline: none;
+      background: #fffefa;
+      color: var(--ink);
+      font-size: 11px;
+    }
+    .admin-form textarea { min-height: 68px; resize: vertical; }
+    .drop-zone {
+      display: grid;
+      min-height: 112px;
+      place-items: center;
+      padding: 14px;
+      border: 1px dashed #c9c0b2;
+      color: var(--muted);
+      background: #fcfaf5;
+      text-align: center;
+      font-size: 10px;
+      line-height: 1.6;
+      cursor: pointer;
+    }
+    .drop-zone.dragover { border-color: var(--orange); background: #fff3ec; }
+    .drop-zone strong { display: block; color: var(--ink); font-size: 11px; }
+    .image-preview { display: block; max-width: 100%; max-height: 180px; margin: 0 auto 8px; object-fit: contain; }
+    .remove-image { margin-top: 8px; border: 0; color: var(--orange-dark); background: transparent; font-size: 10px; font-weight: 700; }
+    .form-actions { display: flex; gap: 8px; margin-top: 3px; }
+    .secondary-button { min-height: 42px; padding: 0 14px; border: 1px solid var(--line); border-radius: 2px; background: transparent; color: var(--ink); font-size: 11px; font-weight: 700; }
+    .admin-list { padding: 0; overflow: hidden; }
+    .admin-list-head { display: flex; align-items: center; justify-content: space-between; padding: 22px 22px 14px; }
+    .admin-list-head h2 { margin: 0; font-family: "Playfair Display", serif; font-size: 21px; }
+    .admin-list-head span { color: var(--muted); font-size: 10px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th { padding: 12px 15px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); color: var(--muted); background: #fcfaf5; font-size: 9px; letter-spacing: .1em; text-transform: uppercase; }
+    td { padding: 13px 15px; border-bottom: 1px solid #f0ebe2; font-size: 11px; white-space: nowrap; }
+    tr:last-child td { border-bottom: 0; }
+    .table-title { max-width: 210px; overflow: hidden; font-weight: 700; text-overflow: ellipsis; }
+    .stock-pill { padding: 4px 8px; border-radius: 99px; color: #456548; background: #eaf1e7; font-size: 9px; }
+    .stock-pill.low { color: #a04e37; background: #fae9df; }
+    .table-actions { display: flex; gap: 6px; }
+    .small-action { padding: 6px 8px; border: 1px solid var(--line); border-radius: 2px; background: white; color: var(--ink); font-size: 9px; font-weight: 700; }
+    .small-action.delete { color: #a94436; }
+    .admin-empty { padding: 25px; color: var(--muted); font-size: 12px; }
+    .notice { margin: 0 0 19px; padding: 11px 14px; border-left: 3px solid #d6a652; color: #765c2c; background: #fbf3dd; font-size: 11px; line-height: 1.5; }
+
+    .cart-overlay { position: fixed; inset: 0; z-index: 10; display: none; background: rgba(24,25,22,.36); }
+    .cart-overlay.open { display: block; }
+    .cart-drawer {
+      position: absolute;
+      top: 0;
+      right: 0;
+      display: flex;
+      flex-direction: column;
+      width: min(410px, 100%);
+      height: 100%;
+      padding: 26px;
+      background: var(--white);
+      box-shadow: -15px 0 50px rgba(0,0,0,.12);
+    }
+    .cart-head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 17px; border-bottom: 1px solid var(--line); }
+    .cart-head h2 { margin: 0; font-family: "Playfair Display", serif; font-size: 25px; }
+    .close-cart { border: 0; background: transparent; color: var(--muted); font-size: 24px; }
+    .cart-items { flex: 1; overflow: auto; }
+    .cart-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 17px 0; border-bottom: 1px solid var(--line); }
+    .cart-row strong { display: block; font-family: "Playfair Display", serif; font-size: 15px; }
+    .cart-row small { display: block; margin-top: 4px; color: var(--muted); font-size: 10px; }
+    .cart-qty { display: flex; align-items: center; gap: 9px; }
+    .qty-button { width: 25px; height: 25px; border: 1px solid var(--line); background: white; }
+    .cart-footer { padding-top: 15px; border-top: 1px solid var(--line); }
+    .subtotal { display: flex; justify-content: space-between; margin-bottom: 15px; font-size: 13px; font-weight: 700; }
+    .checkout { width: 100%; }
+    .payment-details { margin-top: 14px; padding: 14px; border: 1px solid var(--line); background: #fcfaf5; }
+    .payment-details h3 { margin: 0 0 6px; font-family: "Playfair Display", serif; font-size: 17px; }
+    .payment-details p { margin: 0 0 10px; color: var(--muted); font-size: 10px; line-height: 1.5; }
+    .gcash-number { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px; border: 1px solid var(--line); background: white; font-size: 12px; font-weight: 800; }
+    .copy-number { padding: 6px 8px; border: 0; color: white; background: #147c57; font-size: 9px; font-weight: 700; }
+    .payment-details a { color: var(--orange-dark); font-size: 10px; font-weight: 700; text-decoration: underline; }
+    .order-form { display: grid; gap: 9px; margin-top: 12px; }
+    .order-form label { display: grid; gap: 5px; font-size: 10px; font-weight: 700; }
+    .order-form input { width: 100%; padding: 9px; border: 1px solid var(--line); background: white; font: inherit; font-size: 11px; }
+    .order-form .primary-button { width: 100%; margin-top: 3px; }
+    .order-confirmation { margin-top: 12px; padding: 14px; border: 1px solid #c9dbc6; background: #f0f7ed; }
+    .order-confirmation h3 { margin: 0 0 6px; color: #355a37; font-family: "Playfair Display", serif; font-size: 17px; }
+    .order-confirmation p { margin: 0 0 9px; color: var(--ink); font-size: 10px; line-height: 1.6; }
+    .order-confirmation a { color: var(--orange-dark); font-size: 10px; font-weight: 700; text-decoration: underline; }
+    .cart-empty { padding: 35px 0; color: var(--muted); text-align: center; font-size: 12px; }
+    .toast { position: fixed; right: 22px; bottom: 22px; z-index: 20; padding: 12px 17px; transform: translateY(15px); opacity: 0; pointer-events: none; color: white; background: var(--ink); box-shadow: var(--shadow); font-size: 11px; transition: .2s; }
+    .toast.visible { transform: translateY(0); opacity: 1; }
+    .setup-note { margin: 14px 0 0; padding: 10px 13px; border-left: 3px solid #d6a652; color: #765c2c; background: #fbf3dd; font-size: 11px; line-height: 1.5; }
+    .contact-section { display: grid; grid-template-columns: .8fr 1.2fr; gap: 40px; margin: 0 0 76px; padding: 35px; border: 1px solid var(--line); background: rgba(255,253,249,.7); }
+    .contact-section h2 { margin: 9px 0; font-family: "Playfair Display", serif; font-size: 31px; letter-spacing: -.04em; }
+    .contact-section p { color: var(--muted); font-size: 12px; line-height: 1.7; }
+    .contact-gcash { display: inline-flex; gap: 8px; align-items: center; margin-top: 9px; color: var(--green); font-size: 12px; font-weight: 800; }
+    .contact-facebook { display: inline-block; margin-top: 10px; color: #355a9b; font-size: 11px; font-weight: 700; text-decoration: underline; }
+    .contact-form { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; align-content: center; }
+    .contact-form label { display: grid; gap: 5px; font-size: 10px; font-weight: 700; }
+    .contact-form input, .contact-form textarea { width: 100%; padding: 10px; border: 1px solid var(--line); border-radius: 2px; outline: none; background: var(--white); font: inherit; font-size: 11px; }
+    .contact-form input:focus, .contact-form textarea:focus { border-color: var(--orange); box-shadow: 0 0 0 3px rgba(232,92,50,.1); }
+    .contact-form .message-field, .contact-form .contact-submit { grid-column: 1 / -1; }
+    .contact-form textarea { min-height: 75px; resize: vertical; }
+    .contact-form .primary-button { justify-self: start; }
+    footer { padding: 25px 0; border-top: 1px solid var(--line); color: var(--muted); font-size: 10px; }
+    .footer-inner { display: flex; justify-content: space-between; gap: 15px; }
+
+    @media (max-width: 850px) {
+      .shell { padding: 0 24px; }
+      .main-nav { gap: 16px; }
+      .hero-copy { padding-left: 38px; }
+      .product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .admin-layout { grid-template-columns: 1fr; }
+      .contact-section { gap: 25px; padding: 25px; }
+    }
+    @media (max-width: 620px) {
+      .shell { padding: 0 17px; }
+      header { height: 68px; gap: 10px; }
+      .brand-name { font-size: 16px; }
+      .main-nav { display: none; }
+      .header-actions { gap: 6px; }
+      .role-button { padding: 7px 9px; font-size: 10px; }
+      .brand-name { font-size: 14px; }
+      .header-actions { gap: 4px; }
+      .account-button { padding: 8px 9px; font-size: 10px; }
+      .basket-button { padding: 8px 10px; }
+      .basket-label { display: none; }
+      .hero { grid-template-columns: 1fr; min-height: 0; }
+      .hero-copy { padding: 39px 27px 32px; }
+      .hero h1 { font-size: 49px; }
+      .hero-art { min-height: 245px; }
+      .hero-book { width: 139px; height: 201px; padding: 16px 13px; }
+      .hero-book strong { margin-top: 25px; font-size: 23px; }
+      .hero-book::before { font-size: 51px; }
+      .hero-art::before { font-size: 130px; }
+      .hero-sticker { right: 14%; bottom: 22px; width: 60px; height: 60px; font-size: 8px; }
+      .perks { margin-bottom: 38px; }
+      .perk { flex-direction: column; gap: 5px; padding: 14px 5px; text-align: center; }
+      .perk strong { font-size: 9px; }
+      .perk small { font-size: 8px; }
+      .perk-icon { font-size: 15px; }
+      .section-heading { align-items: start; flex-direction: column; margin-bottom: 18px; }
+      .section-heading h2, .admin-heading h1 { font-size: 30px; }
+      .catalogue-tools { width: 100%; }
+      .search-wrap { flex: 1; }
+      .search-input { width: 100%; }
+      .catalogue-tools { display: grid; grid-template-columns: 1fr 1fr; }
+      .search-wrap { grid-column: 1 / -1; }
+      .filter-select { max-width: none; width: 100%; }
+      .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 21px 12px; }
+      .cover { height: 220px; padding: 14px 12px; }
+      .cover-title { font-size: 25px; }
+      .card-title { font-size: 15px; }
+      .genre-chips { gap: 6px; }
+      .chip { padding: 7px 11px; }
+      .admin-view { padding-top: 32px; }
+      .admin-heading { align-items: start; flex-direction: column; }
+      .contact-section { grid-template-columns: 1fr; gap: 14px; margin-bottom: 48px; padding: 22px; }
+      .contact-form { grid-template-columns: 1fr; }
+      .contact-form .message-field, .contact-form .contact-submit { grid-column: auto; }
+      .panel { padding: 18px; }
+      .admin-list-head { padding: 18px 17px 13px; }
+      th, td { padding-right: 12px; padding-left: 12px; }
+      .footer-inner { flex-direction: column; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="announcement">A little world of stories, delivered to your door <span>✦ Free shipping over ₱2,500</span></div>
+  <header class="shell">
+    <a class="brand" href="index.html" aria-label="Secondhand Manga home">
+      <span class="brand-mark">月</span>
+      <span class="brand-name">secondhand <span>manga</span></span>
+    </a>
+    <div class="header-actions">
+      <nav class="role-switch" aria-label="Switch between buyer and seller">
+        <a class="role-button active" href="index.html" aria-current="page">Buyer</a>
+        <a class="role-button" href="seller/dashboard.html">Seller</a>
+      </nav>
+      <button class="basket-button account-button" id="accountButton" type="button" hidden>Sign in</button>
+      <button class="basket-button" id="openCart" type="button" aria-label="Open shopping basket">
+        <span class="basket-label">Basket</span><span class="basket-count" id="basketCount">0</span>
+      </button>
+    </div>
+  </header>
+  <div class="shell"><p class="setup-note" id="supabaseSetupNote" hidden>Supabase is not configured yet. This preview uses browser-only sample data and cannot share orders across devices.</p></div>
+
+  <main>
+    <div id="viewerView">
+      <div class="shell">
+        <section class="hero" aria-label="Welcome to Secondhand Manga">
+          <div class="hero-copy">
+            <div class="eyebrow">Stories worth staying up for</div>
+            <h1>Find your next<br><em>favorite world.</em></h1>
+            <p>Secondhand manga, thoughtfully picked for curious minds, late-night readers, and anyone who loves a good story.</p>
+            <a class="primary-button" href="#shop">Explore the collection <span aria-hidden="true">→</span></a>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <div class="hero-book"><small>PRE-LOVED MANGA</small><strong>Where<br>the Moon<br>Falls</strong><span>READY FOR A NEW HOME</span></div>
+            <div class="hero-sticker">NEW<br>CHAPTERS<br>AWAIT</div>
+          </div>
+        </section>
+        <section class="perks" aria-label="Shop benefits">
+          <div class="perk"><span class="perk-icon" aria-hidden="true">✦</span><div><strong>Stories handpicked</strong><small>Every volume has a little magic</small></div></div>
+          <div class="perk"><span class="perk-icon" aria-hidden="true">↗</span><div><strong>Packed with care</strong><small>Safe travels for your new reads</small></div></div>
+          <div class="perk"><span class="perk-icon" aria-hidden="true">♡</span><div><strong>Reader-owned shop</strong><small>Made for manga lovers, by one</small></div></div>
+        </section>
+        <section class="catalogue" id="shop">
+          <div class="section-heading">
+            <div><div class="eyebrow">The bookshelves</div><h2>Find your next read</h2><p class="section-subtitle" id="resultCount" aria-live="polite"></p></div>
+            <div class="catalogue-tools">
+              <label class="search-wrap"><span aria-hidden="true">⌕</span><input class="search-input" id="searchInput" type="search" placeholder="Search titles or genres..." aria-label="Search manga titles or genres"></label>
+              <select class="filter-select" id="sortSelect" aria-label="Sort manga"><option value="featured">Featured</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option><option value="title">Title: A to Z</option></select>
+              <select class="filter-select" id="discountFilter" aria-label="Filter by discount"><option value="all">All prices</option><option value="discounted">Discounted only</option></select>
+            </div>
+          </div>
+          <div class="genre-chips" id="genreChips" aria-label="Filter by genre"></div>
+          <div class="product-grid" id="productGrid"></div>
+        </section>
+        <section class="contact-section" id="contact">
+          <div>
+            <div class="eyebrow">We're happy to help</div>
+            <h2>Let's talk manga.</h2>
+            <p>Questions about an order, a title, or anything else? Send us a message and we'll get back to you.</p>
+            <div class="contact-gcash">GCash payments · +63 993 136 1069</div>
+            <a class="contact-facebook" href="https://www.facebook.com/share/1FcLgmsZDS/" target="_blank" rel="noopener noreferrer">Visit us on Facebook ↗</a>
+          </div>
+          <form class="contact-form" id="contactForm">
+            <label>Your name<input name="name" maxlength="80" autocomplete="name" required placeholder="Name"></label>
+            <label>Email or phone<input name="replyTo" maxlength="120" required placeholder="How can we reply?"></label>
+            <label class="message-field">Message<textarea name="message" maxlength="1000" required placeholder="Write your message..."></textarea></label>
+            <button class="primary-button contact-submit" type="submit">Send message <span aria-hidden="true">→</span></button>
+          </form>
+        </section>
+      </div>
+    </div>
+
+  </main>
+  <footer><div class="shell footer-inner"><span>© 2026 Secondhand Manga. Giving good stories another home.</span><span><a href="#contact">Contact us</a> · Find a story. Find a little magic. <span aria-hidden="true">月</span></span></div></footer>
+
+  <div class="cart-overlay" id="cartOverlay" role="dialog" aria-modal="true" aria-labelledby="cartTitle" aria-hidden="true">
+    <aside class="cart-drawer">
+      <div class="cart-head"><h2 id="cartTitle">Your basket</h2><button class="close-cart" id="closeCart" type="button" aria-label="Close basket">×</button></div>
+      <div class="cart-items" id="cartItems"></div>
+      <div class="cart-footer">
+        <div class="subtotal"><span>Subtotal</span><span id="cartSubtotal">₱0.00</span></div>
+        <button class="primary-button checkout" id="checkoutButton" type="button">Show GCash payment details <span aria-hidden="true">→</span></button>
+        <div class="payment-details" id="paymentDetails" hidden>
+          <h3>Pay with GCash</h3>
+          <p>Send the exact basket total using GCash. Payment is manual and is not automatically verified. Contact us with your payment reference.</p>
+          <div class="gcash-number"><span>+63 993 136 1069</span><button class="copy-number" type="button" data-copy-number>Copy number</button></div>
+          <form class="order-form" id="orderForm">
+            <label>Your name<input name="buyerName" maxlength="80" autocomplete="name" required placeholder="Name on the order"></label>
+            <label>Email or phone<input name="buyerContact" maxlength="120" autocomplete="email" required placeholder="How can the seller contact you?"></label>
+            <button class="primary-button" type="submit">Place order · pay by GCash</button>
+          </form>
+          <p style="margin-top:10px;margin-bottom:0"><a href="#contact" id="contactAfterPayment">Message us after payment →</a></p>
+        </div>
+        <div class="order-confirmation" id="orderConfirmation" hidden>
+          <h3>Order received</h3>
+          <p id="orderConfirmationText"></p>
+          <div class="gcash-number"><span>+63 993 136 1069</span><button class="copy-number" type="button" data-copy-number>Copy number</button></div>
+          <p style="margin-top:10px;margin-bottom:0">Send the order total through GCash, then <a href="#contact" id="contactAfterOrder">message us with your payment reference</a>.</p>
+        </div>
+      </div>
+    </aside>
+  </div>
+  <div class="cart-overlay" id="authOverlay" role="dialog" aria-modal="true" aria-labelledby="authTitle" aria-hidden="true">
+    <aside class="cart-drawer">
+      <div class="cart-head"><h2 id="authTitle">Buyer account</h2><button class="close-cart" id="closeAuth" type="button" aria-label="Close account panel">×</button></div>
+      <div class="cart-items">
+        <p class="subtitle">Sign in or create a buyer account to order manga and send us a message.</p>
+        <div id="buyerAuthForms">
+          <form class="auth-form" id="buyerSignInForm">
+            <h3>Sign in</h3>
+            <label>Email<input name="email" type="email" autocomplete="username" required></label>
+            <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+            <p class="auth-error" id="signInError" role="status" aria-live="polite"></p>
+            <button class="primary-button" type="submit">Sign in</button>
+          </form>
+          <form class="auth-form auth-split" id="buyerSignUpForm">
+            <h3>Create buyer account</h3>
+            <label>Email<input name="email" type="email" autocomplete="email" required></label>
+            <label>Password (at least 8 characters)<input name="password" type="password" minlength="8" autocomplete="new-password" required></label>
+            <p class="auth-error" id="signUpError" role="status" aria-live="polite"></p>
+            <button class="secondary-button" type="submit">Create account</button>
+          </form>
+        </div>
+        <div id="buyerSignedIn" hidden>
+          <p id="signedInMessage"></p>
+          <button class="secondary-button" id="buyerSignOut" type="button">Sign out</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="supabase-config.js"></script>
+  <script>
+    const starterManga = [
+      { id: "m1", title: "The Lantern Keeper", genre: "Fantasy", genres: ["Fantasy"], price: 599, stock: 8, quality: "Very Good", description: "A quiet village. A mysterious light. One very brave apprentice.", color: "linear-gradient(145deg,#345854,#142c30)", mark: "灯", label: "A LITTLE MAGIC" },
+      { id: "m2", title: "Paper Cranes at Dawn", genre: "Slice of Life", price: 499, stock: 14, quality: "Like New", description: "Small moments, folded carefully into an extraordinary summer.", color: "linear-gradient(145deg,#bd765a,#814439)", mark: "鶴", label: "A SUMMER STORY" },
+      { id: "m3", title: "The Last Star Ferry", genre: "Science Fiction", price: 699, stock: 5, quality: "Good", description: "A forgotten route through the stars, and the crew who found it.", color: "linear-gradient(145deg,#4c4979,#242644)", mark: "星", label: "BEYOND THE SKY" },
+      { id: "m4", title: "Miso & Moonlight", genre: "Romance", price: 549, stock: 0, quality: "Acceptable", description: "Two neighbors, one tiny kitchen, and a recipe for something new.", color: "linear-gradient(145deg,#bd965b,#785137)", mark: "月", label: "A WARM HEART" },
+      { id: "m5", title: "Foxfire Academy", genre: "Adventure", price: 650, stock: 9, quality: "Very Good", description: "A curious fox spirit enrolls in a school full of secrets.", color: "linear-gradient(145deg,#a84f37,#572c31)", mark: "狐", label: "THE FIRST TERM" },
+      { id: "m6", title: "The Quiet Detective", genre: "Mystery", price: 575, stock: 6, quality: "Good", description: "In a town that forgets everything, one student takes notes.", color: "linear-gradient(145deg,#5b6866,#2d3b3d)", mark: "謎", label: "CASE NO. 01" },
+      { id: "m7", title: "Garden of Small Gods", genre: "Fantasy", price: 749, stock: 4, quality: "Like New", description: "A rooftop garden becomes home to ancient, tiny deities.", color: "linear-gradient(145deg,#668064,#394f4a)", mark: "花", label: "GROW SOMETHING" },
+      { id: "m8", title: "After School, Elsewhere", genre: "Slice of Life", price: 450, stock: 11, quality: "Very Good", description: "The long way home is sometimes the best part of the day.", color: "linear-gradient(145deg,#738096,#3f4b65)", mark: "道", label: "TAKE YOUR TIME" }
+    ];
+    const shopDb = window.shopSupabase;
+    const remoteConfigured = Boolean(window.shopSupabaseConfigured);
+    let manga = remoteConfigured ? [] : loadManga();
+    let cart = {};
+    let activeGenre = "All";
+    let toastTimer;
+    let buyerUser = null;
+    let buyerRole = null;
+
+    function loadManga() {
+      try {
+        const saved = localStorage.getItem("paperMoonManga");
+        return saved ? JSON.parse(saved) : starterManga.map(item => ({ ...item }));
+      } catch (error) {
+        console.error("Could not load saved manga catalog.", error);
+        return starterManga.map(item => ({ ...item }));
+      }
+    }
+
+    async function applyBuyerSession(session) {
+      if (!session) {
+        buyerUser = null;
+        buyerRole = null;
+        document.getElementById("accountButton").textContent = "Sign in";
+        document.getElementById("buyerAuthForms").hidden = false;
+        document.getElementById("buyerSignedIn").hidden = true;
+        return;
+      }
+      const { data, error } = await shopDb
+        .from("profiles")
+        .select("role")
+        .eq("id", session.user.id)
+        .maybeSingle();
+      if (error || !data || !["buyer", "seller"].includes(data.role)) {
+        document.getElementById("signInError").textContent =
+          error ? "Could not verify account role. Check Supabase setup." : "Account role is missing. Contact the seller.";
+        await shopDb.auth.signOut();
+        return;
+      }
+      buyerUser = session.user;
+      buyerRole = data.role;
+      if (buyerRole === "seller" && new URLSearchParams(window.location.search).get("view") !== "buyer") {
+        window.location.replace("seller/dashboard.html");
+        return;
+      }
+      document.getElementById("accountButton").textContent = "Account";
+      document.getElementById("buyerAuthForms").hidden = true;
+      document.getElementById("buyerSignedIn").hidden = false;
+      document.getElementById("signedInMessage").textContent = buyerRole === "seller"
+        ? `Signed in as seller (${session.user.email}). Shopping and checkout are disabled for seller accounts.`
+        : `Signed in as ${session.user.email}`;
+    }
+
+    function loadOrders() {
+      try {
+        const saved = JSON.parse(localStorage.getItem("paperMoonOrders") || "[]");
+        return Array.isArray(saved) ? saved : [];
+      } catch (error) {
+        console.error("Could not read saved orders.", error);
+        showToast("Couldn't load saved orders in this browser.");
+        return [];
+      }
+    }
+
+    function escapeHTML(value) {
+      return String(value).replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
+    }
+
+    function formatPrice(price) {
+      return new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP", maximumFractionDigits: 2 }).format(price);
+    }
+
+    function getDiscountedPrice(item) {
+      const basePrice = Number(item.price);
+      const value = Number(item.discount_value);
+      if (!item.discount_enabled || !Number.isInteger(value) || value <= 0) return basePrice;
+      const finalPrice = item.discount_type === "percentage"
+        ? Math.round(basePrice * (100 - value) / 100)
+        : item.discount_type === "fixed"
+          ? basePrice - value
+          : basePrice;
+      return finalPrice > 0 && finalPrice < basePrice ? finalPrice : basePrice;
+    }
+
+    function isDiscountActive(item, now = Date.now()) {
+      if (!item.discount_enabled || getDiscountedPrice(item) >= Number(item.price)) return false;
+      const startsAt = item.discount_start ? Date.parse(item.discount_start) : null;
+      const endsAt = item.discount_end ? Date.parse(item.discount_end) : null;
+      if (startsAt !== null && (!Number.isFinite(startsAt) || now < startsAt)) return false;
+      if (endsAt !== null && (!Number.isFinite(endsAt) || now >= endsAt)) return false;
+      return true;
+    }
+
+    function getEffectivePrice(item) {
+      return isDiscountActive(item) ? getDiscountedPrice(item) : Number(item.price);
+    }
+
+    function getDiscountBadge(item) {
+      return item.discount_type === "percentage"
+        ? `${Number(item.discount_value)}% OFF`
+        : `${formatPrice(Number(item.discount_value))} OFF`;
+    }
+
+    function isSafeCoverImage(image) {
+      return typeof image === "string" && (
+        /^data:image\/(?:jpeg|png|webp);base64,/i.test(image) ||
+        (window.SHOP_SUPABASE_URL && image.startsWith(`${window.SHOP_SUPABASE_URL}/storage/v1/object/public/manga-covers/`))
+      );
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("visible");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("visible"), 2500);
+    }
+
+    function mapProduct(row) {
+      return {
+        id: row.id,
+        title: row.title,
+        genre: row.genre,
+        genres: row.genres || (row.genre ? [row.genre] : []),
+        quality: row.quality,
+        price: Number(row.price),
+        stock: Number(row.stock),
+        seller_id: row.seller_id,
+        description: row.description || "",
+        color: row.color,
+        mark: row.mark,
+        label: row.label,
+        image: row.image_url || null,
+        discount_enabled: row.discount_enabled,
+        discount_type: row.discount_type,
+        discount_value: row.discount_value === null ? null : Number(row.discount_value),
+        discount_start: row.discount_start,
+        discount_end: row.discount_end
+      };
+    }
+
+    async function refreshProducts() {
+      if (!shopDb) return;
+      const { data, error } = await shopDb.from("products").select("*").order("title");
+      if (error) {
+        console.error("Could not load products from Supabase.", error);
+        showToast("Couldn't load the product catalog from Supabase.");
+        return;
+      }
+      const { data: genreLinks, error: genreError } = await shopDb
+        .from("manga_genres")
+        .select("manga_id, genres(name)");
+      if (genreError) {
+        console.error("Could not load manga genres from Supabase.", genreError);
+        showToast("Couldn't load manga genres from Supabase.");
+        return;
+      }
+      const genreMap = new Map();
+      genreLinks.forEach(link => {
+        const genre = Array.isArray(link.genres) ? link.genres[0] : link.genres;
+        if (!genre) return;
+        if (!genreMap.has(link.manga_id)) genreMap.set(link.manga_id, []);
+        genreMap.get(link.manga_id).push(genre.name);
+      });
+      manga = data.map(row => mapProduct({ ...row, genres: genreMap.get(row.id) || (row.genre ? [row.genre] : []) }));
+      renderShop();
+    }
+
+    function renderGenres() {
+      const available = ["All", ...new Set(manga.flatMap(item => item.genres || (item.genre ? [item.genre] : [])))];
+      document.getElementById("genreChips").innerHTML = available.map(genre =>
+        `<button class="chip${activeGenre === genre ? " active" : ""}" type="button" data-genre="${escapeHTML(genre)}" aria-pressed="${activeGenre === genre}">${escapeHTML(genre)}</button>`
+      ).join("");
+    }
+
+    function renderShop() {
+      renderGenres();
+      const query = document.getElementById("searchInput").value.trim().toLowerCase();
+      const sort = document.getElementById("sortSelect").value;
+      const discountFilter = document.getElementById("discountFilter").value;
+      let products = manga.filter(item =>
+        (activeGenre === "All" || (item.genres || [item.genre]).includes(activeGenre)) &&
+        `${item.title} ${(item.genres || [item.genre]).join(" ")} ${item.description || ""}`.toLowerCase().includes(query) &&
+        (discountFilter !== "discounted" || isDiscountActive(item))
+      );
+      if (sort === "price-low") products.sort((a, b) => getEffectivePrice(a) - getEffectivePrice(b));
+      if (sort === "price-high") products.sort((a, b) => getEffectivePrice(b) - getEffectivePrice(a));
+      if (sort === "title") products.sort((a, b) => a.title.localeCompare(b.title));
+      document.getElementById("resultCount").textContent = `${products.length} ${products.length === 1 ? "volume" : "volumes"} to explore`;
+      const grid = document.getElementById("productGrid");
+      if (!products.length) {
+        grid.innerHTML = '<div class="empty-state">No manga found. Try another title or genre.</div>';
+        return;
+      }
+      grid.innerHTML = products.map(item => {
+        const discounted = isDiscountActive(item);
+        const priceMarkup = discounted
+          ? `<div class="product-pricing"><del class="original-price">${formatPrice(item.price)}</del><strong class="discounted-price">${formatPrice(getEffectivePrice(item))}</strong></div>`
+          : `<div class="product-pricing"><strong class="price">${formatPrice(item.price)}</strong></div>`;
+        const itemGenres = item.genres || (item.genre ? [item.genre] : []);
+        return `
+        <article class="product-card">
+          <div class="cover${isSafeCoverImage(item.image) ? " has-photo" : ""}" style="background:${escapeHTML(item.color || "linear-gradient(145deg,#59675c,#263d3d)")}" data-mark="${escapeHTML(item.mark || "月")}">
+            ${isSafeCoverImage(item.image) ? `<img class="cover-photo" src="${escapeHTML(item.image)}" alt="">` : ""}
+            <div class="cover-top"><span class="cover-label">${escapeHTML(item.label || item.genre)}</span><span class="cover-volume">01</span></div>
+            ${discounted ? `<span class="discount-badge cover-discount">${escapeHTML(getDiscountBadge(item))}</span>` : ""}
+            <div><h3 class="cover-title">${escapeHTML(item.title)}</h3><p class="cover-author">PRE-LOVED MANGA</p></div>
+          </div>
+          <div class="card-info">
+            <div class="card-meta"><span class="card-genres">${itemGenres.map(genre => `<span class="genre-tag">${escapeHTML(genre)}</span>`).join("")}</span><span>Used · ${escapeHTML(item.quality || "Very Good")}</span></div>
+            <div class="card-meta"><span>${item.stock > 0 ? `${item.stock} in stock` : "Sold out"}</span></div>
+            <h3 class="card-title">${escapeHTML(item.title)}</h3>
+            <div class="card-bottom">${priceMarkup}${item.stock > 0
+              ? `<button class="add-button" type="button" data-add="${escapeHTML(item.id)}" aria-label="Add ${escapeHTML(item.title)} to basket">ADD TO BAG +</button>`
+              : '<span class="out-of-stock">Sold out</span>'}</div>
+          </div>
+        </article>`;
+      }).join("");
+    }
+
+    function renderCart() {
+      const entries = Object.entries(cart).map(([id, quantity]) => ({ item: manga.find(book => book.id === id), quantity })).filter(entry => entry.item);
+      const count = entries.reduce((sum, entry) => sum + entry.quantity, 0);
+      document.getElementById("basketCount").textContent = count;
+      document.getElementById("cartItems").innerHTML = entries.length ? entries.map(({ item, quantity }) => `
+        <div class="cart-row">
+          <div><strong>${escapeHTML(item.title)}</strong><small>${formatPrice(getEffectivePrice(item))} each</small></div>
+          <div class="cart-qty"><button class="qty-button" type="button" data-qty="${escapeHTML(item.id)}" data-change="-1" aria-label="Remove one ${escapeHTML(item.title)}">−</button><span>${quantity}</span><button class="qty-button" type="button" data-qty="${escapeHTML(item.id)}" data-change="1" aria-label="Add one ${escapeHTML(item.title)}">+</button></div>
+        </div>`).join("") : '<div class="cart-empty">Your basket is waiting for a story.</div>';
+      const subtotal = entries.reduce((sum, entry) => sum + getEffectivePrice(entry.item) * entry.quantity, 0);
+      document.getElementById("cartSubtotal").textContent = formatPrice(subtotal);
+      document.getElementById("checkoutButton").disabled = !entries.length;
+      document.getElementById("checkoutButton").style.opacity = entries.length ? "1" : ".55";
+      if (!entries.length) document.getElementById("paymentDetails").hidden = true;
+      document.getElementById("checkoutButton").textContent = document.getElementById("paymentDetails").hidden
+        ? "Show GCash payment details →"
+        : "Hide payment details";
+      if (count > 0) document.getElementById("orderConfirmation").hidden = true;
+    }
+
+    document.addEventListener("click", event => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const genreButton = target.closest("[data-genre]");
+      if (genreButton) {
+        activeGenre = genreButton.dataset.genre;
+        renderShop();
+      }
+      const addButton = target.closest("[data-add]");
+      if (addButton) {
+        const item = manga.find(book => book.id === addButton.dataset.add);
+        if (item && (cart[item.id] || 0) < item.stock) {
+          cart[item.id] = (cart[item.id] || 0) + 1;
+          renderCart();
+          showToast(`${item.title} added to your basket`);
+        } else {
+          showToast("Sorry, that volume is out of stock.");
+        }
+      }
+      const quantityButton = target.closest("[data-qty]");
+      if (quantityButton) {
+        const id = quantityButton.dataset.qty;
+        const nextQuantity = (cart[id] || 0) + Number(quantityButton.dataset.change);
+        const item = manga.find(book => book.id === id);
+        if (nextQuantity <= 0) delete cart[id];
+        else if (item && nextQuantity <= item.stock) cart[id] = nextQuantity;
+        else showToast("That's all the copies currently in stock.");
+        renderCart();
+      }
+    });
+
+    document.getElementById("searchInput").addEventListener("input", renderShop);
+    document.getElementById("sortSelect").addEventListener("change", renderShop);
+    document.getElementById("discountFilter").addEventListener("change", renderShop);
+    document.getElementById("openCart").addEventListener("click", () => {
+      const overlay = document.getElementById("cartOverlay");
+      overlay.classList.add("open");
+      overlay.setAttribute("aria-hidden", "false");
+      document.getElementById("closeCart").focus();
+    });
+    function closeCart() {
+      const overlay = document.getElementById("cartOverlay");
+      overlay.classList.remove("open");
+      overlay.setAttribute("aria-hidden", "true");
+      document.getElementById("openCart").focus();
+    }
+    document.getElementById("closeCart").addEventListener("click", closeCart);
+    document.getElementById("cartOverlay").addEventListener("click", event => {
+      if (event.target === event.currentTarget) closeCart();
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key !== "Escape") return;
+      if (document.getElementById("authOverlay").classList.contains("open")) closeAuthPanel();
+      else if (document.getElementById("cartOverlay").classList.contains("open")) closeCart();
+    });
+    document.getElementById("checkoutButton").addEventListener("click", () => {
+      const details = document.getElementById("paymentDetails");
+      details.hidden = !details.hidden;
+      document.getElementById("checkoutButton").textContent = details.hidden
+        ? "Show GCash payment details →"
+        : "Hide payment details";
+    });
+    document.getElementById("orderForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      if (remoteConfigured && !shopDb) {
+        showToast("Supabase didn't load. Refresh the page or check your setup.");
+        return;
+      }
+      if (shopDb && !buyerUser) {
+        document.getElementById("signInError").textContent = "Sign in with a buyer account before placing an order.";
+        openAuthPanel();
+        return;
+      }
+      if (shopDb && buyerRole !== "buyer") {
+        showToast("Seller accounts can browse but cannot place buyer orders.");
+        return;
+      }
+      const form = event.currentTarget;
+      const entries = Object.entries(cart)
+        .map(([id, quantity]) => ({ item: manga.find(book => book.id === id), quantity }))
+        .filter(entry => entry.item);
+      if (!entries.length) {
+        showToast("Add manga to your basket before placing an order.");
+        return;
+      }
+      const total = entries.reduce((sum, entry) => sum + getEffectivePrice(entry.item) * entry.quantity, 0);
+      const formData = new FormData(form);
+      const order = {
+        id: `PM-${Date.now()}`,
+        buyerName: String(formData.get("buyerName")).trim(),
+        buyerContact: String(formData.get("buyerContact")).trim(),
+        items: entries.map(({ item, quantity }) => ({ id: item.id, title: item.title, price: getEffectivePrice(item), quantity })),
+        total,
+        createdAt: new Date().toISOString(),
+        status: "Awaiting payment"
+      };
+      if (shopDb) {
+        const { data, error } = await shopDb.rpc("place_shop_order", {
+          p_buyer_name: order.buyerName,
+          p_buyer_contact: order.buyerContact,
+          p_items: entries.map(({ item, quantity }) => ({ id: item.id, quantity }))
+        });
+        if (error) {
+          console.error("Could not place order in Supabase.", error);
+          showToast(error.message || "Couldn't place the order. Please try again.");
+          return;
+        }
+        order.id = data.id;
+        order.total = Number(data.total);
+      } else {
+        const orders = loadOrders();
+        orders.unshift(order);
+        try {
+          localStorage.setItem("paperMoonOrders", JSON.stringify(orders));
+        } catch (error) {
+          console.error("Could not save this order.", error);
+          showToast("Couldn't save your order in this browser. Please try again.");
+          return;
+        }
+      }
+      form.reset();
+      cart = {};
+      renderCart();
+      if (shopDb) await refreshProducts();
+      document.getElementById("paymentDetails").hidden = true;
+      document.getElementById("orderConfirmationText").textContent =
+        `Order ${order.id} for ${formatPrice(order.total)} is recorded as awaiting payment. Send this amount to the GCash number below.`;
+      document.getElementById("orderConfirmation").hidden = false;
+      showToast("Order saved. Please complete the GCash payment.");
+    });
+    document.addEventListener("click", async event => {
+      const copyButton = event.target instanceof Element ? event.target.closest("[data-copy-number]") : null;
+      if (!copyButton) return;
+      try {
+        if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error("Clipboard access is unavailable.");
+        await navigator.clipboard.writeText("+63 993 136 1069");
+        showToast("GCash number copied.");
+      } catch (error) {
+        console.error("Could not copy GCash number.", error);
+        showToast("Copy unavailable. GCash number: +63 993 136 1069");
+      }
+    });
+    document.getElementById("contactForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      if (remoteConfigured && !shopDb) {
+        showToast("Supabase didn't load. Refresh the page or check your setup.");
+        return;
+      }
+      if (shopDb && !buyerUser) {
+        document.getElementById("signInError").textContent = "Sign in with a buyer account to send us a message.";
+        openAuthPanel();
+        return;
+      }
+      if (shopDb && buyerRole !== "buyer") {
+        showToast("Seller accounts cannot submit buyer contact forms.");
+        return;
+      }
+      const form = event.currentTarget;
+      const formData = new FormData(form);
+      if (shopDb) {
+        const { error } = await shopDb.from("contact_messages").insert({
+          sender_id: buyerUser.id,
+          name: String(formData.get("name")).trim(),
+          reply_to: String(formData.get("replyTo")).trim(),
+          message: String(formData.get("message")).trim()
+        });
+        if (error) {
+          console.error("Could not send contact message to Supabase.", error);
+          showToast(error.message || "Couldn't send your message. Please try again.");
+          return;
+        }
+        form.reset();
+        showToast("Message sent. Thanks for getting in touch!");
+        return;
+      }
+      form.reset();
+      showToast("Demo mode: this message wasn't saved. Configure Supabase to receive messages.");
+    });
+
+    function openAuthPanel() {
+      const overlay = document.getElementById("authOverlay");
+      overlay.classList.add("open");
+      overlay.setAttribute("aria-hidden", "false");
+      document.getElementById("closeAuth").focus();
+    }
+
+    function closeAuthPanel() {
+      const overlay = document.getElementById("authOverlay");
+      overlay.classList.remove("open");
+      overlay.setAttribute("aria-hidden", "true");
+      document.getElementById("accountButton").focus();
+    }
+
+    document.getElementById("accountButton").addEventListener("click", () => {
+      if (remoteConfigured && !shopDb) {
+        showToast("Supabase didn't load. Refresh the page or check your setup.");
+        return;
+      }
+      openAuthPanel();
+    });
+    document.getElementById("closeAuth").addEventListener("click", closeAuthPanel);
+    document.getElementById("authOverlay").addEventListener("click", event => {
+      if (event.target === event.currentTarget) closeAuthPanel();
+    });
+    document.getElementById("buyerSignInForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      if (!shopDb) return;
+      const formData = new FormData(event.currentTarget);
+      const { data, error } = await shopDb.auth.signInWithPassword({
+        email: String(formData.get("email")).trim(),
+        password: String(formData.get("password"))
+      });
+      if (error) {
+        document.getElementById("signInError").textContent = error.message;
+        return;
+      }
+      if (!data.session) {
+        document.getElementById("signInError").textContent = "Check your email to confirm your account, then sign in.";
+        return;
+      }
+      document.getElementById("signInError").textContent = "";
+      await applyBuyerSession(data.session);
+    });
+    document.getElementById("buyerSignUpForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      if (!shopDb) return;
+      const formData = new FormData(event.currentTarget);
+      const { data, error } = await shopDb.auth.signUp({
+        email: String(formData.get("email")).trim(),
+        password: String(formData.get("password")),
+        options: { data: { role: "buyer" } }
+      });
+      if (error) {
+        document.getElementById("signUpError").textContent = error.message;
+        return;
+      }
+      if (!data.session) {
+        document.getElementById("signUpError").textContent = "Account created. Confirm your email, then sign in.";
+        return;
+      }
+      document.getElementById("signUpError").textContent = "";
+      await applyBuyerSession(data.session);
+    });
+    document.getElementById("buyerSignOut").addEventListener("click", async () => {
+      if (!shopDb) return;
+      const { error } = await shopDb.auth.signOut();
+      if (error) {
+        console.error("Could not sign out buyer.", error);
+        showToast("Could not sign out. Please try again.");
+      } else {
+        await applyBuyerSession(null);
+      }
+    });
+    if (shopDb) {
+      document.getElementById("accountButton").hidden = false;
+      shopDb.auth.getSession().then(({ data, error }) => {
+        if (error) {
+          document.getElementById("signInError").textContent = "Could not check sign-in: " + error.message;
+          return;
+        }
+        applyBuyerSession(data.session);
+      });
+      shopDb.auth.onAuthStateChange((_event, session) => {
+        setTimeout(() => applyBuyerSession(session), 0);
+      });
+    } else if (remoteConfigured) {
+      document.getElementById("accountButton").hidden = false;
+    }
+    document.addEventListener("click", event => {
+      const contactLink = event.target instanceof Element
+        ? event.target.closest("#contactAfterPayment, #contactAfterOrder")
+        : null;
+      if (!contactLink) return;
+      event.preventDefault();
+      closeCart();
+      document.getElementById("contact").scrollIntoView({ behavior: "smooth" });
+    });
+    const setupNote = document.getElementById("supabaseSetupNote");
+    setupNote.hidden = Boolean(shopDb);
+    if (remoteConfigured && !shopDb) {
+      setupNote.textContent = "Supabase settings are present, but the client library did not load. Check your internet connection and try again.";
+      setupNote.hidden = false;
+    }
+    renderShop();
+    renderCart();
+    if (shopDb) refreshProducts();
+    window.setInterval(() => {
+      renderShop();
+      renderCart();
+    }, 30000);
+  </script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+
+<script>
+  // Your existing JavaScript code stays here.
+  // Do not delete renderCart() or the other existing code.
+</script>
+
+</body>
+</html>
